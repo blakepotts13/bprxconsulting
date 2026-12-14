@@ -86,6 +86,15 @@ packaged CMS crosswalk snapshot. After packaging a new quarter, run
 this directory. The lookup only assigns fallback codes when the index matches
 the active quarter.
 
+### Preliminary J1930 match
+
+The 2026-Q4 lookup exposes an upcoming crosswalk match for Amneal lanreotide
+NDC `70121-2517-05` → `J1930`, listed in the December 7 preliminary
+January 2027 CMS crosswalk but absent from the October 2026 file. It is shown
+for exact package searches and on the audit review tab, never as a current
+CMS result or a DailyMed fallback assignment. Recheck the final crosswalk
+when refreshing the active dataset.
+
 ### HCPCS history by item
 
 The active drug details show the codes and billing-unit descriptions listed for

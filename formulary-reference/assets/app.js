@@ -168,6 +168,16 @@ async function showDailymedResult(ndc){
   panel.textContent='DailyMed lookup is temporarily unavailable. Press Enter to try again.';
   return;
  }
+ if(found.status==='preview'){
+  $('results-label').textContent='Upcoming CMS crosswalk match';
+  $('page-label').textContent='1 package · preliminary';
+  const codes=found.specificCodes.map(([code,description])=>`<li><b>${esc(code)}</b> ${esc(description)}</li>`).join('');
+  panel.innerHTML=`<h3>${esc(found.name)}</h3><p><span class="mono">${esc(found.packageNdc)}</span></p>
+   <ul class="limits">${codes}</ul><p>${esc(found.reason)}</p>
+   <a class="source-link" href="${esc(found.crosswalkUrl)}" target="_blank" rel="noopener noreferrer">CMS January 2027 preliminary crosswalk ↗</a>
+   <a class="source-link" href="${esc(found.labelUrl)}" target="_blank" rel="noopener noreferrer">View DailyMed label ↗</a>`;
+  return;
+ }
  $('results-label').textContent='DailyMed package result';
  $('page-label').textContent='1 DailyMed package';
  const ingredient=(found.ingredients||[]).map(item=>[item.name,item.strength].filter(Boolean).join(' ')).join(' · ');

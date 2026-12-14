@@ -526,6 +526,7 @@
         ? "Ambiguous 10-digit NDC"
         : "Invalid NDC format";
     else if (fallback?.status === "assigned") status = "DailyMed fallback assigned";
+    else if (fallback?.status === "preview") status = "Upcoming CMS crosswalk match (preliminary)";
     else if (fallback?.status === "review") status = "DailyMed package needs coding review";
     else if (fallback?.status === "unavailable") status = "DailyMed lookup unavailable";
     else if (!candidates.length) status = "No CMS crosswalk listing";
@@ -633,7 +634,9 @@
           number,
           fallback?.hcpcs || "",
           fallback?.labelUrl || "",
-          fallback?.reason ||
+          (fallback?.status === "preview"
+            ? [fallback.reason, fallback.crosswalkUrl].filter(Boolean).join(" ")
+            : fallback?.reason) ||
             (fallback?.status === "assigned" ? "Confirm payer coverage and billing units." : ""),
         ]);
       }

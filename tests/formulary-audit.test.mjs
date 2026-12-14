@@ -53,6 +53,7 @@ test("workbook audit preserves submitted values and flags ambiguous rows without
       row(10, ["Insulin with overlapping mappings", "00002-7510-01", "J1817"]),
       row(11, ["Supplemental insulin only", "12345-0001-01", "J1815"]),
       row(12, ["Amoxicillin", "00093-2263-01", null]),
+      row(13, ["Lanreotide", "70121-2517-05", "J1930"]),
     ].join("");
     const other = `<worksheet xmlns="${ns}"><sheetData><row r="1"><c r="A1"><f>1+1</f><v>2</v></c></row></sheetData></worksheet>`;
     const parts = {
@@ -103,6 +104,12 @@ test("workbook audit preserves submitted values and flags ambiguous rows without
         index,
         { quarter: "2026 Q4" },
         new Map([
+          ["70121251705", {
+            status: "preview", name: "Lanreotide acetate",
+            specificCodes: [["J1930", "Lanreotide injection"]],
+            reason: "January 2027 only (preliminary)",
+            crosswalkUrl: "https://www.cms.gov/files/zip/january-2027-ndc-hcpcs-crosswalk-preliminary-file.zip",
+          }],
           [
             "00093226301",
             {
@@ -116,12 +123,12 @@ test("workbook audit preserves submitted values and flags ambiguous rows without
       );
     assert.deepEqual(
       Array.from(audit.missingNdcs(sheet, { ...columns, header: 2 }, index)),
-      ["99999999999", "00093226301"],
+      ["99999999999", "00093226301", "70121251705"],
     );
     const output = run();
     assert.deepEqual(
       { ...output.counts },
-      { total: 10, matched: 1, different: 1, review: 8 },
+      { total: 11, matched: 1, different: 1, review: 9 },
     );
     assert.equal(output.reviewName, "HCPCS Review (2)");
     assert.equal(
@@ -143,8 +150,10 @@ test("workbook audit preserves submitted values and flags ambiguous rows without
     assert.doesNotMatch(xml, /r="D(?:[6-9]|10|11|12)"/);
     assert.match(xml, /r="E2"[^>]*>[^]*Assigned HCPCS \(DailyMed fallback\)/);
     assert.match(xml, /r="E12"[^>]*>[^]*J8499/);
+    assert.doesNotMatch(xml, /r="[DE]13"/);
     assert.equal(zip.strFromU8(result["xl/worksheets/sheet2.xml"]), other);
     const review = zip.strFromU8(result["xl/worksheets/bprx-audit.xml"]);
+    assert.match(review, /Upcoming CMS crosswalk match.*70121-2517-05.*J1930.*January 2027 only.*january-2027-ndc-hcpcs/);
     assert.match(review, /Code differs/);
     assert.match(review, /Submitted HCPCS missing/);
     assert.match(review, /Ambiguous 10-digit NDC/);

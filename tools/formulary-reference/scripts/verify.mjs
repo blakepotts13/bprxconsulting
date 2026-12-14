@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
@@ -140,7 +141,11 @@ vm.runInContext(
   fs.readFileSync(new URL("data-loader.js", assetDir), "utf8"),
   dom.getInternalVMContext(),
 );
+const { lookupDailymed } = await import("../../../lib/formulary-dailymed.mjs");
 w.fetch = async (url) => {
+  if (url === "dailymed.json?ndc=70121251705") {
+    return { ok: true, json: async () => lookupDailymed("70121251705", fileURLToPath(assetDir), () => assert.fail("Preview should not require a live label request")) };
+  }
   if (url === "dailymed.json?ndc=00093226301") {
     return {
       ok: true,
@@ -363,6 +368,14 @@ assert.match(
 assert.match($("dailymed-result").textContent, /500 mg/);
 assert.equal($("detail-dialog").open, false);
 assert.equal($("empty").hidden, true);
+
+for (const ndc of ["70121-2517-05", "70121-2517-5", "70121251705"]) {
+  await typeSearch(ndc);
+  assert.match($("dailymed-result").textContent, /J1930/);
+  assert.match($("dailymed-result").textContent, /preliminary January 2027 crosswalk/);
+  assert.doesNotMatch($("dailymed-result").textContent, /Assigned by DailyMed/);
+  assert.equal($("detail-dialog").open, false);
+}
 
 setSearch("25021-0142-20", "ndc");
 assert.equal($("dailymed-result").hidden, true);
