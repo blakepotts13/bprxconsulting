@@ -18,10 +18,13 @@ from openpyxl import load_workbook
 
 CMS = "https://www.cms.gov"
 SOURCES = {
-    "hcpcs": (CMS + "/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update", "alpha-numeric hcpcs"),
-    "crosswalk": (CMS + "/medicare/payment/part-b-drugs/asp-pricing-files", "ndc-hcpcs crosswalk"),
-    "pricing": (CMS + "/medicare/payment/part-b-drugs/asp-pricing-files", "medicare part b payment limit file"),
-    "opps": (CMS + "/medicare/payment/prospective-payment-systems/hospital-outpatient-pps/quarterly-addenda-updates", "addendum-b"),
+    "hcpcs": (CMS + "/medicare/coding-billing/healthcare-common-procedure-system/quarterly-update", ("alpha-numeric hcpcs",)),
+    "crosswalk": (CMS + "/medicare/payment/part-b-drugs/asp-pricing-files", ("ndc-hcpcs crosswalk",)),
+    "pricing": (
+        CMS + "/medicare/payment/part-b-drugs/asp-pricing-files",
+        ("medicare part b payment limit file", "asp drug payment limit file"),
+    ),
+    "opps": (CMS + "/medicare/payment/prospective-payment-systems/hospital-outpatient-pps/quarterly-addenda-updates", ("addendum-b",)),
 }
 LABELS = {
     "hcpcs": "HCPCS Level II",
@@ -61,15 +64,16 @@ def cms_url(url):
 
 def source_url(links, key, start):
     month = start.strftime("%B %Y").lower()
-    pattern = SOURCES[key][1]
+    patterns = SOURCES[key][1]
     matches = []
     for title, url in links:
-        if not title.lower().startswith(month):
+        title = title.lower()
+        if not title.startswith(month):
             continue
         if key == "opps":
             if not urlsplit(url).path.endswith("-addendum-b"):
                 continue
-        elif pattern not in title.lower() or not urlsplit(url).path.lower().endswith(".zip"):
+        elif not any(pattern in title for pattern in patterns) or not urlsplit(url).path.lower().endswith(".zip"):
             continue
         matches.append(cms_url(url))
     matches = list(dict.fromkeys(matches))
